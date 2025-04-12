@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}超级管理员面板 - 智能监控系统{% endblock %}
+
+{% block content %}
+
+<style>
+    .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
+        margin-top: 0;
+        margin-bottom: 0;
+        font-weight: 500;
+        line-height: 1.2;
+    }
+    .mb-4 {
+        margin-bottom: 1.5rem!important;
+        margin-top: 1.5rem;
+    }
+</style>
+
+<div class="container">
+    <h2 class="mb-4">超级管理员面板</h2>
+
+    <!-- 邀请码生成部分 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>邀请码管理</h4>
+        </div>
+        <div class="card-body">
+            <div class="input-group mb-3">
+                <input type="text" id="inviteCode" class="form-control" readonly placeholder="点击生成按钮获取新的邀请码">
+                <button class="btn btn-primary" id="generateCode">生成邀请码</button>
+                <button class="btn btn-secondary" id="copyCode">复制</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户管理部分 -->
+    <div class="card">
+        <div class="card-header">
+            <h4>用户管理</h4>
+        </div>
+        <div class="card-body">
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="selectAll">
+                <label class="form-check-label" for="selectAll">
+                    是否禁止访问（全选）
+                </label>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>用户名</th>
+                            <th>邮箱</th>
+                            <th>注册时间</th>
+                            <th>是否禁止访问</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.date_joined|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <div class="form-check">
+                                    <input class="form-check-input user-block" type="checkbox" value="{{ user.id }}" 
+                                    {% if user.useraccesscontrol.is_blocked %}checked{% endif %} 
+                                    {% if user.is_superuser %}disabled{% endif %}>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">暂无用户数据</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 获取CSRF令牌的函数
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    document.addEventListener('DOMContentLoaded', function () {
+        // 生成邀请码
+        document.getElementById('generateCode').addEventListener('click', function () {
+            fetch('/api/generate-invite-code/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应不正常');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('inviteCode').value = data.code;
+                    } else {
+                        alert('生成邀请码失败：' + (data.error || '未知错误'));
+                    }
+                })
+                .catch(error => {
+                    console.error('错误:', error);
+                    alert('生成邀请码时发生错误：' + error.message);
+                });
+        });
+
+        // 复制邀请码
+        document.getElementById('copyCode').addEventListener('click', function () {
+            const inviteCode = document.getElementById('inviteCode');
+            if (inviteCode.value) {
+                inviteCode.select();
+                document.execCommand('copy');
+                alert('邀请码已复制到剪贴板');
+            } else {
+                alert('请先生成邀请码');
+            }
+        });
+
+        // 全选功能
+        const selectAll = document.getElementById('selectAll');
+        const userBlocks = document.querySelectorAll('.user-block:not([disabled])');
+
+        selectAll.addEventListener('change', function () {
+            userBlocks.forEach(checkbox => {
+                if (!checkbox.disabled) {
+                    checkbox.checked = selectAll.checked;
+                    updateUserBlock(checkbox);
+                }
+            });
+        });
+
+        // 单个用户禁止访问
+        userBlocks.forEach(checkbox => {
+            checkbox.addEventListener('change', function () {
+                updateUserBlock(this);
+            });
+        });
+
+        function updateUserBlock(checkbox) {
+            console.log('更新用户访问权限:', checkbox.value, checkbox.checked);
+            
+            fetch('/api/update-user-access/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({
+                    user_id: checkbox.value,
+                    is_blocked: checkbox.checked
+                })
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应不正常');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('服务器响应:', data);
+                    if (data.success) {
+                        console.log('成功更新用户状态:', checkbox.value, checkbox.checked);
+                    } else {
+                        console.error('更新失败:', data.error);
+                        checkbox.checked = !checkbox.checked; // 恢复原状态
+                        alert('操作失败：' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('请求错误:', error);
+                    checkbox.checked = !checkbox.checked; // 恢复原状态
+                    alert('更新用户状态失败: ' + error.message);
+                });
+        }
+    });
+</script>
+{% endblock %}

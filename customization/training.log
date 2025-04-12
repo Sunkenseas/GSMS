@@ -1,0 +1,565 @@
+[34m[1mtrain: [0mweights=..\weights\yolov5s.pt, cfg=, data=..\customization\data.yaml, hyp=data\hyps\hyp.scratch-low.yaml, epochs=100, batch_size=16, imgsz=640, rect=False, resume=False, nosave=False, noval=False, noautoanchor=False, noplots=False, evolve=None, evolve_population=data\hyps, resume_evolve=None, bucket=, cache=disk, image_weights=False, device=, multi_scale=False, single_cls=False, optimizer=SGD, sync_bn=False, workers=2, project=..\customization, name=exp, exist_ok=False, quad=False, cos_lr=False, label_smoothing=0.0, patience=100, freeze=[0], save_period=-1, seed=0, local_rank=-1, entity=None, upload_dataset=False, bbox_interval=-1, artifact_alias=latest, ndjson_console=False, ndjson_file=False
+[34m[1mgithub: [0m YOLOv5 is out of date by 1 commit. Use 'git pull' or 'git clone https://github.com/ultralytics/yolov5' to update.
+YOLOv5  v7.0-398-g5cdad892 Python-3.8.20 torch-2.3.1+cu118 CUDA:0 (NVIDIA GeForce RTX 3060 Laptop GPU, 6144MiB)
+
+[34m[1mhyperparameters: [0mlr0=0.01, lrf=0.01, momentum=0.937, weight_decay=0.0005, warmup_epochs=3.0, warmup_momentum=0.8, warmup_bias_lr=0.1, box=0.05, cls=0.5, cls_pw=1.0, obj=1.0, obj_pw=1.0, iou_t=0.2, anchor_t=4.0, fl_gamma=0.0, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, degrees=0.0, translate=0.1, scale=0.5, shear=0.0, perspective=0.0, flipud=0.0, fliplr=0.5, mosaic=1.0, mixup=0.0, copy_paste=0.0
+[34m[1mComet: [0mrun 'pip install comet_ml' to automatically track and visualize YOLOv5  runs in Comet
+[34m[1mTensorBoard: [0mStart with 'tensorboard --logdir ..\customization', view at http://localhost:6006/
+Overriding model.yaml nc=80 with nc=1
+
+                 from  n    params  module                                  arguments                     
+  0                -1  1      3520  models.common.Conv                      [3, 32, 6, 2, 2]              
+  1                -1  1     18560  models.common.Conv                      [32, 64, 3, 2]                
+  2                -1  1     18816  models.common.C3                        [64, 64, 1]                   
+  3                -1  1     73984  models.common.Conv                      [64, 128, 3, 2]               
+  4                -1  2    115712  models.common.C3                        [128, 128, 2]                 
+  5                -1  1    295424  models.common.Conv                      [128, 256, 3, 2]              
+  6                -1  3    625152  models.common.C3                        [256, 256, 3]                 
+  7                -1  1   1180672  models.common.Conv                      [256, 512, 3, 2]              
+  8                -1  1   1182720  models.common.C3                        [512, 512, 1]                 
+  9                -1  1    656896  models.common.SPPF                      [512, 512, 5]                 
+ 10                -1  1    131584  models.common.Conv                      [512, 256, 1, 1]              
+ 11                -1  1         0  torch.nn.modules.upsampling.Upsample    [None, 2, 'nearest']          
+ 12           [-1, 6]  1         0  models.common.Concat                    [1]                           
+ 13                -1  1    361984  models.common.C3                        [512, 256, 1, False]          
+ 14                -1  1     33024  models.common.Conv                      [256, 128, 1, 1]              
+ 15                -1  1         0  torch.nn.modules.upsampling.Upsample    [None, 2, 'nearest']          
+ 16           [-1, 4]  1         0  models.common.Concat                    [1]                           
+ 17                -1  1     90880  models.common.C3                        [256, 128, 1, False]          
+ 18                -1  1    147712  models.common.Conv                      [128, 128, 3, 2]              
+ 19          [-1, 14]  1         0  models.common.Concat                    [1]                           
+ 20                -1  1    296448  models.common.C3                        [256, 256, 1, False]          
+ 21                -1  1    590336  models.common.Conv                      [256, 256, 3, 2]              
+ 22          [-1, 10]  1         0  models.common.Concat                    [1]                           
+ 23                -1  1   1182720  models.common.C3                        [512, 512, 1, False]          
+ 24      [17, 20, 23]  1     16182  models.yolo.Detect                      [1, [[10, 13, 16, 30, 33, 23], [30, 61, 62, 45, 59, 119], [116, 90, 156, 198, 373, 326]], [128, 256, 512]]
+Model summary: 214 layers, 7022326 parameters, 7022326 gradients, 15.9 GFLOPs
+
+Transferred 343/349 items from ..\weights\yolov5s.pt
+[34m[1mAMP: [0mchecks passed 
+[34m[1moptimizer:[0m SGD(lr=0.01) with parameter groups 57 weight(decay=0.0), 60 weight(decay=0.0005), 60 bias
+[34m[1mtrain: [0mScanning D:\GP\all_prototypes_13_tmp\cam_project_wiwi\customization\dataset\labels\train...:   0%|          | 0/3 [00:00<?, ?it/s][34m[1mtrain: [0mScanning D:\GP\all_prototypes_13_tmp\cam_project_wiwi\customization\dataset\labels\train... 1 images, 0 backgrounds, 0 corrupt:  33%|¨€¨€¨€¨†      | 1/3 [00:06<00:13,  6.58s/it][34m[1mtrain: [0mScanning D:\GP\all_prototypes_13_tmp\cam_project_wiwi\customization\dataset\labels\train... 3 images, 0 backgrounds, 0 corrupt: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 3/3 [00:06<00:00,  2.19s/it]
+[34m[1mtrain: [0mNew cache created: D:\GP\all_prototypes_13_tmp\cam_project_wiwi\customization\dataset\labels\train.cache
+  0%|          | 0/3 [00:00<?, ?it/s][34m[1mtrain: [0mCaching images (0.0GB disk): 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 3/3 [00:00<00:00, 257.37it/s]
+[34m[1mval: [0mScanning D:\GP\all_prototypes_13_tmp\cam_project_wiwi\customization\dataset\labels\val...:   0%|          | 0/1 [00:00<?, ?it/s][34m[1mval: [0mScanning D:\GP\all_prototypes_13_tmp\cam_project_wiwi\customization\dataset\labels\val... 1 images, 0 backgrounds, 0 corrupt: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:07<00:00,  7.76s/it][34m[1mval: [0mScanning D:\GP\all_prototypes_13_tmp\cam_project_wiwi\customization\dataset\labels\val... 1 images, 0 backgrounds, 0 corrupt: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:07<00:00,  7.76s/it]
+[34m[1mval: [0mNew cache created: D:\GP\all_prototypes_13_tmp\cam_project_wiwi\customization\dataset\labels\val.cache
+  0%|          | 0/1 [00:00<?, ?it/s][34m[1mval: [0mCaching images (0.0GB disk): 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 92.71it/s]
+
+[34m[1mAutoAnchor: [0m5.33 anchors/target, 1.000 Best Possible Recall (BPR). Current anchors are a good fit to dataset 
+Plotting labels to ..\customization\exp3\labels.jpg... 
+Image sizes 640 train, 640 val
+Using 2 dataloader workers
+Logging results to [1m..\customization\exp3[0m
+Starting training for 100 epochs...
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       0/99     0.937G     0.1163    0.03269          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]       0/99     0.937G     0.1163    0.03269          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  1.82it/s]       0/99     0.937G     0.1163    0.03269          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  1.82it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  6.03it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  6.03it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       1/99     0.944G     0.1214    0.03208          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]       1/99     0.944G     0.1214    0.03208          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.78it/s]       1/99     0.944G     0.1214    0.03208          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.78it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 17.21it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       2/99     0.944G     0.1183    0.03848          0          9        640:   0%|          | 0/1 [00:00<?, ?it/s]       2/99     0.944G     0.1183    0.03848          0          9        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.67it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.27it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       3/99     0.944G     0.1136    0.03116          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]       3/99     0.944G     0.1136    0.03116          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.37it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 16.50it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       4/99     0.944G     0.1175    0.03204          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]       4/99     0.944G     0.1175    0.03204          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.11it/s]       4/99     0.944G     0.1175    0.03204          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.11it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 18.73it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       5/99     0.944G     0.1176    0.03095          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]       5/99     0.944G     0.1176    0.03095          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.10it/s]       5/99     0.944G     0.1176    0.03095          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.10it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.27it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       6/99     0.944G     0.1195    0.03332          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]       6/99     0.944G     0.1195    0.03332          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.93it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 17.52it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       7/99     0.944G     0.1149    0.03163          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]       7/99     0.944G     0.1149    0.03163          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.65it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.09it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       8/99     0.946G     0.1143    0.03346          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]       8/99     0.946G     0.1143    0.03346          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.14it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.47it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]       9/99     0.946G     0.1113    0.03458          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]       9/99     0.946G     0.1113    0.03458          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.29it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.62it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      10/99     0.946G    0.07482    0.03009          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      10/99     0.946G    0.07482    0.03009          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.07it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.34it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      11/99     0.946G     0.1108      0.032          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      11/99     0.946G     0.1108      0.032          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.28it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.19it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      12/99     0.946G     0.1146    0.02977          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      12/99     0.946G     0.1146    0.02977          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.65it/s]      12/99     0.946G     0.1146    0.02977          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.65it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.15it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      13/99     0.946G     0.1104    0.02982          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      13/99     0.946G     0.1104    0.02982          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.98it/s]      13/99     0.946G     0.1104    0.02982          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.98it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 18.64it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      14/99     0.946G     0.1122    0.03191          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      14/99     0.946G     0.1122    0.03191          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.31it/s]      14/99     0.946G     0.1122    0.03191          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.31it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.48it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      15/99     0.946G     0.1142    0.03184          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      15/99     0.946G     0.1142    0.03184          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  7.19it/s]      15/99     0.946G     0.1142    0.03184          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  7.19it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.39it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      16/99     0.946G     0.1018     0.0367          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      16/99     0.946G     0.1018     0.0367          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.10it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 17.57it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      17/99     0.946G     0.1048    0.03513          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      17/99     0.946G     0.1048    0.03513          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.16it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.44it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      18/99     0.948G     0.1129    0.03044          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      18/99     0.948G     0.1129    0.03044          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.51it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.77it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      19/99     0.948G     0.1107     0.0371          0         10        640:   0%|          | 0/1 [00:00<?, ?it/s]      19/99     0.948G     0.1107     0.0371          0         10        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.28it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.55it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      20/99     0.948G     0.1043    0.02799          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      20/99     0.948G     0.1043    0.02799          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  7.93it/s]      20/99     0.948G     0.1043    0.02799          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  7.90it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.81it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      21/99     0.948G    0.08962     0.0265          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      21/99     0.948G    0.08962     0.0265          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.63it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.20it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      22/99     0.948G      0.104    0.02818          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      22/99     0.948G      0.104    0.02818          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.21it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.31it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      23/99     0.948G    0.09977    0.03476          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      23/99     0.948G    0.09977    0.03476          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.20it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.23it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      24/99     0.948G    0.06816    0.02692          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      24/99     0.948G    0.06816    0.02692          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.79it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.41it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      25/99     0.948G    0.06658     0.0257          0          2        640:   0%|          | 0/1 [00:00<?, ?it/s]      25/99     0.948G    0.06658     0.0257          0          2        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.65it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.40it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      26/99     0.948G    0.07926    0.02811          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      26/99     0.948G    0.07926    0.02811          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.17it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.86it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      27/99     0.948G     0.1057    0.03143          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      27/99     0.948G     0.1057    0.03143          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.47it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.83it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      28/99     0.948G     0.1026    0.03307          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      28/99     0.948G     0.1026    0.03307          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.17it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.49it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      29/99     0.948G    0.09663    0.04079          0          8        640:   0%|          | 0/1 [00:00<?, ?it/s]      29/99     0.948G    0.09663    0.04079          0          8        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.88it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 18.65it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      30/99     0.948G     0.1049    0.03873          0          9        640:   0%|          | 0/1 [00:00<?, ?it/s]      30/99     0.948G     0.1049    0.03873          0          9        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.20it/s]      30/99     0.948G     0.1049    0.03873          0          9        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.17it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.04it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      31/99     0.948G    0.09968    0.03197          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      31/99     0.948G    0.09968    0.03197          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.80it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.11it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      32/99     0.948G     0.0665    0.02631          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      32/99     0.948G     0.0665    0.02631          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.99it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.91it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      33/99     0.948G     0.1084    0.03158          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      33/99     0.948G     0.1084    0.03158          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.94it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 17.98it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      34/99     0.948G    0.09496    0.03272          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      34/99     0.948G    0.09496    0.03272          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.34it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.45it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      35/99     0.948G    0.09517     0.0338          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      35/99     0.948G    0.09517     0.0338          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.00it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 18.05it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      36/99     0.948G     0.1025    0.03309          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      36/99     0.948G     0.1025    0.03309          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.64it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.44it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      37/99     0.948G    0.07638    0.02732          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      37/99     0.948G    0.07638    0.02732          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.69it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.55it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      38/99     0.948G    0.09793    0.02972          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      38/99     0.948G    0.09793    0.02972          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.36it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.85it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      39/99     0.948G    0.09532    0.03547          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      39/99     0.948G    0.09532    0.03547          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.50it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.39it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      40/99     0.948G    0.08686    0.03555          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      40/99     0.948G    0.08686    0.03555          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.23it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.50it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      41/99     0.948G    0.08272    0.03722          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      41/99     0.948G    0.08272    0.03722          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.30it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.13it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      42/99     0.948G    0.09422    0.03364          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      42/99     0.948G    0.09422    0.03364          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.15it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.39it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      43/99     0.948G    0.08067    0.03312          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      43/99     0.948G    0.08067    0.03312          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.46it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.31it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      44/99     0.948G     0.0953     0.0405          0          8        640:   0%|          | 0/1 [00:00<?, ?it/s]      44/99     0.948G     0.0953     0.0405          0          8        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.02it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.68it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      45/99     0.948G    0.08705    0.03545          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      45/99     0.948G    0.08705    0.03545          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.90it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.70it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      46/99     0.948G    0.09504    0.04041          0          8        640:   0%|          | 0/1 [00:00<?, ?it/s]      46/99     0.948G    0.09504    0.04041          0          8        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.29it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.40it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      47/99     0.948G    0.08143    0.03437          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      47/99     0.948G    0.08143    0.03437          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.75it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 16.20it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      48/99     0.948G    0.08025    0.03715          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      48/99     0.948G    0.08025    0.03715          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.74it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.55it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      49/99     0.948G    0.09743    0.02654          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      49/99     0.948G    0.09743    0.02654          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.92it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.87it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      50/99     0.948G    0.05676    0.02622          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      50/99     0.948G    0.05676    0.02622          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.24it/s]      50/99     0.948G    0.05676    0.02622          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.24it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.42it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      51/99     0.948G    0.08976    0.03379          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      51/99     0.948G    0.08976    0.03379          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.41it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.72it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      52/99     0.948G    0.07636    0.02987          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      52/99     0.948G    0.07636    0.02987          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.43it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.53it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      53/99      0.95G    0.09056    0.02752          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      53/99      0.95G    0.09056    0.02752          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.14it/s]      53/99      0.95G    0.09056    0.02752          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.14it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.05it/s]
+                   all          1          1    0.00333          1    0.00429   0.000429
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      54/99      0.95G    0.08608    0.03061          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      54/99      0.95G    0.08608    0.03061          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.03it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.09it/s]
+                   all          1          1    0.00333          1    0.00429   0.000429
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      55/99      0.95G     0.0798    0.02637          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      55/99      0.95G     0.0798    0.02637          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.25it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.48it/s]
+                   all          1          1    0.00333          1    0.00429   0.000429
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      56/99      0.95G    0.09356    0.03707          0          8        640:   0%|          | 0/1 [00:00<?, ?it/s]      56/99      0.95G    0.09356    0.03707          0          8        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.35it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.85it/s]
+                   all          1          1    0.00333          1    0.00521   0.000521
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      57/99      0.95G       0.07    0.01998          0          2        640:   0%|          | 0/1 [00:00<?, ?it/s]      57/99      0.95G       0.07    0.01998          0          2        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.73it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.22it/s]
+                   all          1          1    0.00333          1    0.00521   0.000521
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      58/99      0.95G    0.09362    0.03225          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      58/99      0.95G    0.09362    0.03225          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.09it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.06it/s]
+                   all          1          1    0.00333          1    0.00521   0.000521
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      59/99      0.95G    0.08628    0.03072          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      59/99      0.95G    0.08628    0.03072          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.85it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.25it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      60/99      0.95G    0.08872     0.0445          0         10        640:   0%|          | 0/1 [00:00<?, ?it/s]      60/99      0.95G    0.08872     0.0445          0         10        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.31it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 23.70it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      61/99      0.95G     0.0855    0.04344          0          8        640:   0%|          | 0/1 [00:00<?, ?it/s]      61/99      0.95G     0.0855    0.04344          0          8        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.79it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.91it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      62/99      0.95G    0.08622    0.03644          0          8        640:   0%|          | 0/1 [00:00<?, ?it/s]      62/99      0.95G    0.08622    0.03644          0          8        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.30it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 24.00it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      63/99      0.95G    0.08743    0.03844          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      63/99      0.95G    0.08743    0.03844          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.48it/s]      63/99      0.95G    0.08743    0.03844          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.48it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 16.35it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      64/99      0.95G    0.07121    0.02708          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      64/99      0.95G    0.07121    0.02708          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.65it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.69it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      65/99      0.95G    0.08266    0.04066          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      65/99      0.95G    0.08266    0.04066          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.27it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 23.34it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      66/99      0.95G    0.08681    0.03184          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      66/99      0.95G    0.08681    0.03184          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.72it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.93it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      67/99      0.95G    0.07476    0.02491          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      67/99      0.95G    0.07476    0.02491          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.53it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.33it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      68/99      0.95G    0.08641    0.03878          0          8        640:   0%|          | 0/1 [00:00<?, ?it/s]      68/99      0.95G    0.08641    0.03878          0          8        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.39it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 23.92it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      69/99      0.95G    0.06706     0.0224          0          2        640:   0%|          | 0/1 [00:00<?, ?it/s]      69/99      0.95G    0.06706     0.0224          0          2        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.08it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.83it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      70/99      0.95G    0.08736    0.04715          0          9        640:   0%|          | 0/1 [00:00<?, ?it/s]      70/99      0.95G    0.08736    0.04715          0          9        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.63it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 23.89it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      71/99      0.95G    0.09054    0.03052          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      71/99      0.95G    0.09054    0.03052          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.19it/s]      71/99      0.95G    0.09054    0.03052          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.19it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.30it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      72/99      0.95G    0.07975    0.03626          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      72/99      0.95G    0.07975    0.03626          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.08it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 24.92it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      73/99      0.95G    0.08581    0.02637          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      73/99      0.95G    0.08581    0.02637          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.43it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.83it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      74/99      0.95G    0.08186    0.04568          0          9        640:   0%|          | 0/1 [00:00<?, ?it/s]      74/99      0.95G    0.08186    0.04568          0          9        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  9.02it/s]      74/99      0.95G    0.08186    0.04568          0          9        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.94it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 24.30it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      75/99      0.95G    0.07055    0.02477          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      75/99      0.95G    0.07055    0.02477          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.18it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 23.14it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      76/99      0.95G    0.08678    0.02986          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      76/99      0.95G    0.08678    0.02986          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.53it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.62it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      77/99      0.95G    0.06152    0.02788          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      77/99      0.95G    0.06152    0.02788          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.21it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.34it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      78/99      0.95G    0.08048    0.02768          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      78/99      0.95G    0.08048    0.02768          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.19it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.73it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      79/99      0.95G    0.07886    0.02562          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      79/99      0.95G    0.07886    0.02562          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.86it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.51it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      80/99      0.95G    0.08699    0.02532          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      80/99      0.95G    0.08699    0.02532          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.80it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 24.60it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      81/99      0.95G    0.08448    0.04631          0         10        640:   0%|          | 0/1 [00:00<?, ?it/s]      81/99      0.95G    0.08448    0.04631          0         10        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.17it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.55it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      82/99      0.95G    0.09835    0.02441          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      82/99      0.95G    0.09835    0.02441          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.56it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.75it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      83/99      0.95G    0.08812    0.03792          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      83/99      0.95G    0.08812    0.03792          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.19it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.33it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      84/99      0.95G    0.08095    0.03256          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      84/99      0.95G    0.08095    0.03256          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.18it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 23.82it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      85/99      0.95G    0.07381    0.03394          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      85/99      0.95G    0.07381    0.03394          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.58it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.71it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      86/99      0.95G    0.08114    0.03203          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      86/99      0.95G    0.08114    0.03203          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.82it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.84it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      87/99      0.95G    0.08834    0.03981          0          9        640:   0%|          | 0/1 [00:00<?, ?it/s]      87/99      0.95G    0.08834    0.03981          0          9        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.08it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.03it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      88/99      0.95G    0.08706    0.03993          0          9        640:   0%|          | 0/1 [00:00<?, ?it/s]      88/99      0.95G    0.08706    0.03993          0          9        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.46it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.14it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      89/99      0.95G    0.08853    0.03419          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      89/99      0.95G    0.08853    0.03419          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.93it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 13.84it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      90/99      0.95G    0.08831    0.03713          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      90/99      0.95G    0.08831    0.03713          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.15it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.75it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      91/99      0.95G    0.06718    0.02576          0          3        640:   0%|          | 0/1 [00:00<?, ?it/s]      91/99      0.95G    0.06718    0.02576          0          3        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 10.62it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.36it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      92/99      0.95G    0.08349    0.03503          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      92/99      0.95G    0.08349    0.03503          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.46it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.15it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      93/99      0.95G    0.07754    0.03579          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      93/99      0.95G    0.07754    0.03579          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.98it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.85it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      94/99      0.95G    0.08183    0.03744          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      94/99      0.95G    0.08183    0.03744          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.99it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 20.78it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      95/99      0.95G    0.07142    0.03288          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      95/99      0.95G    0.07142    0.03288          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.35it/s]      95/99      0.95G    0.07142    0.03288          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00,  8.35it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.08it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      96/99      0.95G    0.08803    0.02711          0          5        640:   0%|          | 0/1 [00:00<?, ?it/s]      96/99      0.95G    0.08803    0.02711          0          5        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 12.24it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 21.71it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      97/99      0.95G    0.08668    0.02744          0          4        640:   0%|          | 0/1 [00:00<?, ?it/s]      97/99      0.95G    0.08668    0.02744          0          4        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 15.03it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 18.80it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      98/99      0.95G    0.07553    0.03385          0          6        640:   0%|          | 0/1 [00:00<?, ?it/s]      98/99      0.95G    0.07553    0.03385          0          6        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 14.25it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 22.74it/s]
+                   all          1          1          0          0          0          0
+
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+  0%|          | 0/1 [00:00<?, ?it/s]      99/99     0.952G    0.08975    0.03316          0          7        640:   0%|          | 0/1 [00:00<?, ?it/s]      99/99     0.952G    0.08975    0.03316          0          7        640: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 11.29it/s]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 23.93it/s]
+                   all          1          1          0          0          0          0
+
+100 epochs completed in 0.014 hours.
+Optimizer stripped from ..\customization\exp3\weights\last.pt, 14.4MB
+Optimizer stripped from ..\customization\exp3\weights\best.pt, 14.4MB
+
+Validating ..\customization\exp3\weights\best.pt...
+Fusing layers... 
+Model summary: 157 layers, 7012822 parameters, 0 gradients, 15.8 GFLOPs
+                 Class     Images  Instances          P          R      mAP50   mAP50-95:   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances          P          R      mAP50   mAP50-95: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 1/1 [00:00<00:00, 19.86it/s]
+                   all          1          1    0.00333          1    0.00516   0.000516
+Results saved to [1m..\customization\exp3[0m
+ÑµÁ·Íê³É£¡Çë°´ÈÎÒâ¼ü¹Ø±Õ´°¿Ú...  

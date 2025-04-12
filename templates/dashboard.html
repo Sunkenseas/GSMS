@@ -1,0 +1,749 @@
+{% extends 'base.html' %}
+
+{% block title %}系统仪表盘 - 智能监控系统{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+
+
+
+    body::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        backdrop-filter: blur(27.4px);
+        background-image: linear-gradient(45deg, rgba(255,255,255,0), rgba(255,255,255,0));
+        z-index: -1;
+        display: block !important; /* 确保显示，覆盖base.html中的设置 */
+    }
+
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .stats-card {
+        background-color: rgba(255, 255, 255, 0.92);
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        height: 100%;
+        transition: transform 0.3s;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stats-card .icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: #007bff;
+    }
+
+    .stats-card h3 {
+        font-size: 1.25rem;
+        margin-bottom: 10px;
+        color: #343a40;
+    }
+
+    .stats-card .value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #212529;
+    }
+
+    .stats-card .progress {
+        height: 10px;
+        margin-top: 10px;
+    }
+
+    .chart-container {
+        background-color: rgba(255, 255, 255, 0.92);
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    .chart-container h3 {
+        margin-bottom: 20px;
+        color: #343a40;
+    }
+    
+    .chart-controls {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 15px;
+    }
+    
+    .tab-content {
+        padding-top: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>系统仪表盘</h2>
+        <button id="refreshBtn" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-clockwise"></i> 刷新数据
+        </button>
+    </div>
+
+    <!-- 系统资源监控卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="icon"><i class="bi bi-cpu"></i></div>
+                <h3>CPU使用率</h3>
+                <div class="value" id="cpuValue">0%</div>
+                <div class="progress">
+                    <div id="cpuProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                </div>
+                <div class="small text-muted mt-2">应用: <span id="appCpuValue">0%</span></div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="icon"><i class="bi bi-memory"></i></div>
+                <h3>内存使用率</h3>
+                <div class="value" id="memoryValue">0%</div>
+                <div class="progress">
+                    <div id="memoryProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                </div>
+                <div class="small text-muted mt-2">应用: <span id="appMemoryValue">0%</span> (<span id="appMemoryMB">0</span> MB)</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="icon"><i class="bi bi-hdd"></i></div>
+                <h3>磁盘使用率</h3>
+                <div class="value" id="diskValue">0%</div>
+                <div class="progress">
+                    <div id="diskProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                </div>
+                <div class="small text-muted mt-2">I/O: <span id="appIORead">0</span> 读 / <span id="appIOWrite">0</span> 写</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="icon"><i class="bi bi-activity"></i></div>
+                <h3>进程数量</h3>
+                <div class="value" id="processValue">0</div>
+                <div class="small text-muted">系统当前运行的进程数</div>
+                <div class="small text-muted mt-2">应用线程: <span id="appThreads">0</span> 子进程: <span id="appChildren">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 应用网络连接 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="icon"><i class="bi bi-diagram-3"></i></div>
+                        <h3>应用网络连接</h3>
+                    </div>
+                    <div>
+                        <span class="badge bg-primary" id="appConnections">0</span> 活动连接
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GPU使用情况（如果有） -->
+    <div id="gpuContainer" class="row mb-4" style="display: none;">
+        <!-- GPU卡片将通过JavaScript动态插入 -->
+    </div>
+
+    <!-- 图表部分 -->
+    <div class="chart-container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <ul class="nav nav-tabs" id="chartTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="daily-tab" data-bs-toggle="tab" data-bs-target="#daily" type="button" role="tab">24小时统计</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="monthly-tab" data-bs-toggle="tab" data-bs-target="#monthly" type="button" role="tab">月统计</button>
+                </li>
+            </ul>
+            <!-- 添加历史月份选择器 -->
+            <div class="history-selector" style="display: none;" id="historySelector">
+                <div class="input-group">
+                    <select class="form-select" id="yearSelect">
+                        <!-- 将由JavaScript动态填充 -->
+                    </select>
+                    <select class="form-select" id="monthSelect">
+                        <!-- 将由JavaScript动态填充 -->
+                    </select>
+                    <button class="btn btn-primary" id="loadHistoryBtn">查看</button>
+                </div>
+            </div>
+        </div>
+        <div class="tab-content" id="chartTabsContent">
+            <div class="tab-pane fade show active" id="daily" role="tabpanel">
+                <canvas id="dailyChart" height="300"></canvas>
+            </div>
+            <div class="tab-pane fade" id="monthly" role="tabpanel">
+                <canvas id="monthlyChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+<script>
+    // 全局变量
+    let dailyChart, monthlyChart;
+    let updateInterval;
+
+    // 页面加载完成后执行
+    document.addEventListener('DOMContentLoaded', function() {
+        // 初始化图表
+        initializeCharts();
+        
+        // 初始化历史月份选择器
+        initializeHistorySelector();
+        
+        // 加载系统资源数据
+        loadSystemStats();
+        
+        // 加载检测统计数据
+        loadDetectionStats('day');
+        
+        // 设置刷新按钮事件
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            loadSystemStats();
+            
+            // 根据当前活跃的选项卡决定加载哪种统计数据
+            const activeTab = document.querySelector('.nav-link.active');
+            if (activeTab.id === 'daily-tab') {
+                loadDetectionStats('day');
+            } else {
+                loadDetectionStats('month');
+            }
+        });
+        
+        // 切换选项卡时加载相应数据
+        document.getElementById('daily-tab').addEventListener('click', function() {
+            loadDetectionStats('day');
+            document.getElementById('historySelector').style.display = 'none';
+        });
+        
+        document.getElementById('monthly-tab').addEventListener('click', function() {
+            loadDetectionStats('month');
+            document.getElementById('historySelector').style.display = 'block';
+        });
+        
+        // 加载历史数据按钮事件
+        document.getElementById('loadHistoryBtn').addEventListener('click', function() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            loadDetectionStats('month', year, month);
+        });
+        
+        // 设置自动刷新（每30秒）
+        updateInterval = setInterval(function() {
+            loadSystemStats();
+        }, 30000);
+        
+        // 设置图表背景为深色
+        const chartContainers = document.querySelectorAll('.chart-container');
+        chartContainers.forEach(container => {
+            container.style.backgroundColor = '#343a40';
+            container.style.color = '#fff';
+        });
+        
+        // 设置图表标签页为深色
+        const chartTabs = document.querySelectorAll('#chartTabs .nav-link');
+        chartTabs.forEach(tab => {
+            tab.classList.add('text-white');
+            tab.style.backgroundColor = 'transparent';
+            tab.style.borderColor = 'rgba(255,255,255,0.2)';
+        });
+        
+        // 设置活动标签页样式
+        const activeTab = document.querySelector('#chartTabs .nav-link.active');
+        if (activeTab) {
+            activeTab.style.backgroundColor = 'rgba(255,255,255,0.1)';
+        }
+        
+        // 添加标签切换事件监听器来保持样式
+        chartTabs.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function(e) {
+                chartTabs.forEach(t => t.style.backgroundColor = 'transparent');
+                e.target.style.backgroundColor = 'rgba(255,255,255,0.1)';
+            });
+        });
+    });
+
+    // 初始化历史月份选择器
+    function initializeHistorySelector() {
+        const yearSelect = document.getElementById('yearSelect');
+        const monthSelect = document.getElementById('monthSelect');
+        
+        // 清空现有选项
+        yearSelect.innerHTML = '';
+        monthSelect.innerHTML = '';
+        
+        // 添加年份选项（从当前年份开始，往前5年）
+        const currentYear = new Date().getFullYear();
+        for (let year = currentYear; year >= currentYear - 5; year--) {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year + '年';
+            yearSelect.appendChild(option);
+        }
+        
+        // 添加月份选项（1-12月）
+        for (let month = 1; month <= 12; month++) {
+            const option = document.createElement('option');
+            option.value = month;
+            option.textContent = month + '月';
+            monthSelect.appendChild(option);
+        }
+        
+        // 默认选中当前月份
+        const currentMonth = new Date().getMonth() + 1;
+        monthSelect.value = currentMonth;
+    }
+
+    // 初始化图表
+    function initializeCharts() {
+        // 通用深色主题配置
+        const darkTheme = {
+            color: '#fff',
+            grid: {
+                color: 'rgba(255, 255, 255, 0.1)'
+            },
+            backgroundColor: '#343a40'
+        };
+        
+        // 24小时统计图表
+        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+        dailyChart = new Chart(dailyCtx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: []
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '24小时检测计数统计',
+                        color: '#fff'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#fff'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: '时间',
+                            color: '#fff'
+                        },
+                        ticks: {
+                            callback: function(value, index, values) {
+                                // 显示为0点, 1点, 2点...格式
+                                return this.getLabelForValue(value) + '点';
+                            },
+                            color: '#fff'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 100,
+                        title: {
+                            display: true,
+                            text: '检测次数',
+                            color: '#fff'
+                        },
+                        ticks: {
+                            color: '#fff'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // 月度统计图表
+        const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+        monthlyChart = new Chart(monthlyCtx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: []
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '月度检测计数统计',
+                        color: '#fff'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#fff'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: '日期',
+                            color: '#fff'
+                        },
+                        ticks: {
+                            callback: function(value, index, values) {
+                                // 修改格式，不再显示"号"，直接显示标签值
+                                return this.getLabelForValue(value);
+                            },
+                            color: '#fff'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 100,
+                        stacked: true,
+                        title: {
+                            display: true,
+                            text: '检测次数',
+                            color: '#fff'
+                        },
+                        ticks: {
+                            color: '#fff'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // 加载系统资源统计数据
+    function loadSystemStats() {
+        fetch('/api/stats/system/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 更新CPU信息
+                    document.getElementById('cpuValue').textContent = data.cpu_percent.toFixed(1) + '%';
+                    document.getElementById('cpuProgress').style.width = data.cpu_percent + '%';
+                    setProgressBarColor(document.getElementById('cpuProgress'), data.cpu_percent);
+                    
+                    // 更新CPU应用信息
+                    if (data.app_cpu_percent !== undefined) {
+                        document.getElementById('appCpuValue').textContent = data.app_cpu_percent.toFixed(1) + '%';
+                    }
+                    
+                    // 更新内存信息
+                    document.getElementById('memoryValue').textContent = data.memory_percent.toFixed(1) + '%';
+                    document.getElementById('memoryProgress').style.width = data.memory_percent + '%';
+                    setProgressBarColor(document.getElementById('memoryProgress'), data.memory_percent);
+                    
+                    // 更新内存应用信息
+                    if (data.app_memory_percent !== undefined && data.app_memory_mb !== undefined) {
+                        document.getElementById('appMemoryValue').textContent = data.app_memory_percent.toFixed(1) + '%';
+                        document.getElementById('appMemoryMB').textContent = data.app_memory_mb;
+                    }
+                    
+                    // 更新磁盘信息
+                    document.getElementById('diskValue').textContent = data.disk_percent.toFixed(1) + '%';
+                    document.getElementById('diskProgress').style.width = data.disk_percent + '%';
+                    setProgressBarColor(document.getElementById('diskProgress'), data.disk_percent);
+                    
+                    // 更新磁盘IO应用信息
+                    if (data.app_io_stats !== undefined) {
+                        const readMB = (data.app_io_stats.read_bytes / (1024 * 1024)).toFixed(2);
+                        const writeMB = (data.app_io_stats.write_bytes / (1024 * 1024)).toFixed(2);
+                        document.getElementById('appIORead').textContent = readMB + ' MB';
+                        document.getElementById('appIOWrite').textContent = writeMB + ' MB';
+                    }
+                    
+                    // 更新进程数
+                    document.getElementById('processValue').textContent = data.process_count;
+                    
+                    // 更新应用线程和子进程
+                    if (data.app_threads !== undefined && data.app_children !== undefined) {
+                        document.getElementById('appThreads').textContent = data.app_threads;
+                        document.getElementById('appChildren').textContent = data.app_children;
+                    }
+                    
+                    // 更新应用连接数
+                    if (data.app_connections !== undefined) {
+                        document.getElementById('appConnections').textContent = data.app_connections;
+                    }
+                    
+                    // 更新GPU信息（如果有）
+                    updateGpuInfo(data.gpu_stats, data.app_gpu_stats);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading system stats:', error);
+            });
+    }
+    
+    // 更新GPU信息
+    function updateGpuInfo(gpuStats, appGpuStats = []) {
+        const gpuContainer = document.getElementById('gpuContainer');
+        
+        // 清空现有内容
+        gpuContainer.innerHTML = '';
+        
+        // 如果有GPU信息，显示GPU部分
+        if (gpuStats && gpuStats.length > 0) {
+            gpuContainer.style.display = 'flex';
+            
+            // 为每个GPU创建卡片
+            gpuStats.forEach(gpu => {
+                // 查找此GPU的应用使用情况
+                let appUsage = null;
+                if (appGpuStats && appGpuStats.length > 0) {
+                    appUsage = appGpuStats.find(appGpu => appGpu.id === gpu.id);
+                }
+                
+                const gpuCard = document.createElement('div');
+                gpuCard.className = 'col-md-6 mb-3';
+                gpuCard.innerHTML = `
+                    <div class="stats-card">
+                        <div class="icon"><i class="bi bi-gpu-card"></i></div>
+                        <h3>GPU ${gpu.id}: ${gpu.name}</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="small">GPU使用率</div>
+                                <div class="value">${gpu.load.toFixed(1)}%</div>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: ${gpu.load}%"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small">显存使用率</div>
+                                <div class="value">${gpu.memory_percent.toFixed(1)}%</div>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: ${gpu.memory_percent}%"></div>
+                                </div>
+                                <div class="small text-muted">${gpu.memory_used}MB / ${gpu.memory_total}MB</div>
+                                ${appUsage ? `<div class="small text-info">应用使用: ${appUsage.memory_used}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                gpuContainer.appendChild(gpuCard);
+                
+                // 设置进度条颜色
+                const progressBars = gpuCard.querySelectorAll('.progress-bar');
+                setProgressBarColor(progressBars[0], gpu.load);
+                setProgressBarColor(progressBars[1], gpu.memory_percent);
+            });
+        } else {
+            // 如果没有GPU信息，隐藏GPU部分
+            gpuContainer.style.display = 'none';
+        }
+    }
+    
+    // 根据值设置进度条颜色
+    function setProgressBarColor(progressBar, value) {
+        if (value < 50) {
+            progressBar.className = 'progress-bar bg-success';
+        } else if (value < 75) {
+            progressBar.className = 'progress-bar bg-warning';
+        } else {
+            progressBar.className = 'progress-bar bg-danger';
+        }
+    }
+    
+    // 加载检测统计数据
+    function loadDetectionStats(period, year, month) {
+        let url = `/api/stats/detection/?period=${period}`;
+        
+        // 如果指定了年份和月份，添加到URL
+        if (period === 'month' && year && month) {
+            url += `&year=${year}&month=${month}`;
+        }
+        
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 根据周期更新相应的图表
+                    if (data.period === 'day') {
+                        updateDailyChart(data);
+                    } else if (data.period === 'month') {
+                        updateMonthlyChart(data);
+                    }
+                } else {
+                    console.error('加载统计数据失败:', data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading detection stats:', error);
+            });
+    }
+    
+    // 更新日统计图表
+    function updateDailyChart(data) {
+        // 提取时间标签 (只保留小时部分)
+        const labels = data.time_series.map(item => {
+            const timeParts = item.time.split(':');
+            return timeParts[0]; // 只返回小时部分
+        });
+        
+        // 准备数据集
+        const datasets = [];
+        const colors = getChartColors(data.labels.length);
+        
+        // 为每个标签创建一个数据集
+        data.labels.forEach((label, index) => {
+            const dataPoints = data.time_series.map(item => item.counts[label] || 0);
+            
+            datasets.push({
+                label: label,
+                data: dataPoints,
+                backgroundColor: colors[index],
+                borderColor: colors[index],
+                borderWidth: 1
+            });
+        });
+        
+        // 更新图表
+        dailyChart.data.labels = labels;
+        dailyChart.data.datasets = datasets;
+        dailyChart.options.plugins.title.text = `${data.date || '今日'} 24小时检测计数统计`;
+        dailyChart.update();
+    }
+    
+    // 更新月统计图表
+    function updateMonthlyChart(data) {
+        // 提取日期标签
+        const labels = data.time_series.map(item => {
+            // 检查date字段是否存在且格式正确
+            if (!item.date || typeof item.date !== 'string') {
+                console.error('日期格式错误:', item);
+                return '无日期';
+            }
+            
+            const dateParts = item.date.split('-');
+            
+            // 确保dateParts包含足够的元素
+            if (dateParts.length < 3) {
+                console.error('日期格式不完整:', item.date);
+                return item.date; // 返回原始日期字符串
+            }
+            
+            // 确保月和日存在且有效
+            const month = parseInt(dateParts[1], 10);
+            const day = parseInt(dateParts[2], 10);
+            
+            if (isNaN(month) || isNaN(day)) {
+                console.error('日期数值无效:', item.date);
+                return item.date;
+            }
+            
+            // 使用数字表示月和日，不需要padStart
+            return `${month}/${day}`;
+        });
+        
+        // 准备数据集
+        const datasets = [];
+        const colors = getChartColors(data.labels.length);
+        
+        // 为每个标签创建一个数据集
+        data.labels.forEach((label, index) => {
+            const dataPoints = data.time_series.map(item => item.counts[label] || 0);
+            
+            datasets.push({
+                label: label,
+                data: dataPoints,
+                backgroundColor: colors[index],
+                borderColor: colors[index],
+                borderWidth: 1,
+                stack: 'Stack 0'
+            });
+        });
+        
+        // 更新图表
+        monthlyChart.data.labels = labels;
+        monthlyChart.data.datasets = datasets;
+        
+        // 更新图表标题
+        if (data.year && data.month) {
+            monthlyChart.options.plugins.title.text = `${data.year}年${data.month}月检测计数统计`;
+        } else {
+            monthlyChart.options.plugins.title.text = '本月检测计数统计';
+        }
+        
+        monthlyChart.update();
+    }
+    
+    // 获取图表颜色
+    function getChartColors(count) {
+        // 预定义的颜色集
+        const colors = [
+            'rgba(255, 99, 132, 0.7)',
+            'rgba(54, 162, 235, 0.7)',
+            'rgba(255, 206, 86, 0.7)',
+            'rgba(75, 192, 192, 0.7)',
+            'rgba(153, 102, 255, 0.7)',
+            'rgba(255, 159, 64, 0.7)',
+            'rgba(199, 199, 199, 0.7)',
+            'rgba(83, 102, 255, 0.7)',
+            'rgba(40, 159, 103, 0.7)',
+            'rgba(210, 105, 30, 0.7)'
+        ];
+        
+        // 如果需要的颜色数量超过预定义的，动态生成
+        if (count > colors.length) {
+            for (let i = colors.length; i < count; i++) {
+                const r = Math.floor(Math.random() * 255);
+                const g = Math.floor(Math.random() * 255);
+                const b = Math.floor(Math.random() * 255);
+                colors.push(`rgba(${r}, ${g}, ${b}, 0.7)`);
+            }
+        }
+        
+        return colors.slice(0, count);
+    }
+</script>
+{% endblock %} 

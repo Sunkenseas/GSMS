@@ -1,0 +1,860 @@
+{% extends 'base.html' %}
+
+{% block title %}监控中心 - 智能监控系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* 监控页面特有的毛玻璃背景效果 */
+    body {
+        position: relative;
+    }
+    
+    body::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        backdrop-filter: blur(27.4px);
+        background-image: linear-gradient(45deg, rgba(255,255,255,0), rgba(255,255,255,0));
+        z-index: -1;
+        display: block !important; /* 确保显示，覆盖base.html中的设置 */
+    }
+    
+    /* 调整容器样式以匹配新背景 */
+    .container {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        backdrop-filter: blur(5px);
+    }
+    
+    .card {
+        background-color: rgba(255, 255, 255, 0.7);
+    }
+
+    .video-container {
+        width: 100%;
+        max-width: 800px;
+        position: relative;
+        background-color: #000;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .video-feed {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 10px;
+    }
+
+    .controls {
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+
+    .btn-group {
+        margin-bottom: 20px;
+    }
+
+    /* 统一按钮样式 */
+    .btn-group .btn {
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 16px;
+        height: 38px;
+    }
+
+    .video-list {
+        margin-top: 30px;
+        width: 100%;
+    }
+
+    .status-indicator {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: red;
+    }
+
+    .status-indicator.connected {
+        background-color: green;
+    }
+
+    .loading-placeholder {
+        width: 100%;
+        height: 450px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2em;
+    }
+
+    /* 添加新的响应式样式 */
+    .main-content {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 20px;
+        align-items: stretch;
+        margin-top: 3rem;
+        margin-bottom: 3rem;
+    }
+
+    .video-section {
+        flex: 1 1 60%;
+        min-width: 300px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .log-section {
+        flex: 1 1 30%;
+        min-width: 280px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    /* 使视频容器固定高度，日志区域适应此高度 */
+    .video-container {
+        height: 450px;
+    }
+
+    .alert-settings.mb-3 {
+        flex-shrink: 0;
+    }
+
+    .log-card {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 0;
+        contain: size;
+    }
+
+    .log-card .card-header {
+        flex-shrink: 0;
+    }
+
+    .log-card .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 1rem;
+        overflow: hidden;
+    }
+    
+    #detectionLog {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    @media (max-width: 992px) {
+        .video-section,
+        .log-section {
+            flex: 1 1 100%;
+        }
+        
+        .log-card {
+            height: 400px;
+            margin-bottom: 20px;
+        }
+        
+        .video-container {
+            height: auto;
+        }
+    }
+
+    /* 日志按钮样式 */
+    .log-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .log-entry {
+        border-bottom: 1px solid #eee;
+        padding: 5px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if user.useraccesscontrol.is_blocked %}
+<div class="container">
+    <div class="alert alert-danger text-center" role="alert">
+        <h4 class="alert-heading">访问被禁止</h4>
+        <p>您的账号已被管理员禁止访问监控系统。如有疑问，请联系管理员。</p>
+    </div>
+</div>
+{% else %}
+<div class="container">
+    <!-- 主要内容区：视频 + 日志 -->
+    <div class="main-content">
+        <!-- 视频区域 -->
+        <div class="video-section">
+            <div class="video-container">
+                <div id="loading-placeholder" class="loading-placeholder">
+                    正在连接摄像头...
+                </div>
+                <img id="video-feed" class="video-feed" style="display: none;" alt="视频流">
+                <div id="connection-status" class="status-indicator"></div>
+            </div>
+        </div>
+
+        <!-- 日志区域 - 只有启用日志和识别日志 -->
+        <div class="log-section">
+            <!-- 启用日志控件 -->
+            <div class="alert-settings mb-3">
+                <div class="input-group mt-2">
+                    <span class="input-group-text">启用日志</span>
+                    <div class="input-group-text">
+                        <input class="form-check-input" type="checkbox" id="logEnabled">
+                    </div>
+                    <button class="btn btn-danger" id="clearLog">清空日志</button>
+                    <button class="btn btn-success" id="downloadLog">下载日志</button>
+                </div>
+            </div>
+
+            <!-- 识别日志卡片 -->
+            <div class="card log-card">
+                <div class="card-header">
+                    识别日志
+                </div>
+                <div class="card-body">
+                    <div id="detectionLog">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 所有控件区域 - 位于视频下方 -->
+    <div class="controls">
+        
+
+        <div class="row">
+            <!-- 循环存储时间设置 -->
+            <div class="col-md-4 mb-3">
+                <div class="settings-group">
+                    <div class="input-group">
+                        <span class="input-group-text">循环存储时间</span>
+                        <input type="number" class="form-control" id="retentionHours" min="1" step="1">
+                        <span class="input-group-text">小时</span>
+                        <button class="btn btn-primary" id="saveRetention">保存</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模型选择 -->
+            <div class="col-md-4 mb-3">
+                <div class="model-selection">
+                    <select class="form-select" id="modelSelect">
+                        <!-- 将由JavaScript动态填充 -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- 报警设置 -->
+            <div class="col-md-4 mb-3">
+                <div class="alert-settings">
+                    <div class="input-group">
+                        <span class="input-group-text">如果识别到</span>
+                        <select class="form-select" id="alertClass">
+                            <!-- 将由JavaScript动态填充 -->
+                        </select>
+                        <span class="input-group-text">报警</span>
+                        <div class="input-group-text">
+                            <input class="form-check-input" type="checkbox" id="alertEnabled">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 基本按钮 -->
+        <div class="btn-group">
+            <button id="toggleDetection" class="btn btn-primary">启用识别</button>
+            <button id="downloadVideo" class="btn btn-success">下载所有录像</button>
+            <a href="/video-management/" class="btn btn-info">视频管理</a>
+            <a href="/annotation/" class="btn btn-primary">图片标注与训练</a>
+        </div>
+    </div>
+
+    <!-- 历史视频列表区域 -->
+    <div class="video-list-section">
+        <div class="video-list">
+            <h3>历史视频</h3>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>开始时间</th>
+                            <th>结束时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="videoList">
+                        <!-- 视频列表将通过JavaScript动态加载 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let ws = null;
+    let reconnectAttempts = 0;
+    const maxReconnectAttempts = 5;
+    const reconnectDelay = 3000; // 3秒
+    let lastLogTime = 0;
+    let lastAlertTime = 0;
+    const LOG_INTERVAL = 10000; // 日志最小间隔（10秒）
+    const ALERT_INTERVAL = 60000; // 报警最小间隔（1分钟）
+    const MAX_LOG_ENTRIES = 1000; // 最大日志条数限制
+    let heartbeatInterval = null;
+    const HEARTBEAT_INTERVAL = 5000; // 心跳间隔（5秒）
+
+    // 获取可用的模型列表
+    function loadAvailableModels() {
+        fetch('/api/model/classes/')
+            .then(response => response.json())
+            .then(data => {
+                const modelSelect = document.getElementById('modelSelect');
+                modelSelect.innerHTML = '';
+                if (data.models && data.models.length > 0) {
+                    data.models.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model;
+                        option.textContent = model;
+                        modelSelect.appendChild(option);
+                    });
+                    
+                    // 尝试恢复上次选择的模型
+                    try {
+                        const settings = JSON.parse(localStorage.getItem('monitorSettings'));
+                        if (settings && settings.modelName) {
+                            // 检查保存的模型是否在列表中
+                            for (let i = 0; i < modelSelect.options.length; i++) {
+                                if (modelSelect.options[i].value === settings.modelName) {
+                                    modelSelect.value = settings.modelName;
+                                    break;
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.error('恢复模型设置时出错:', e);
+                    }
+                    
+                    // 加载当前选择模型的类别
+                    getModelClasses();
+                } else {
+                    const option = document.createElement('option');
+                    option.textContent = '没有可用的模型';
+                    modelSelect.appendChild(option);
+                    modelSelect.disabled = true;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const modelSelect = document.getElementById('modelSelect');
+                modelSelect.innerHTML = '<option>加载模型失败</option>';
+                modelSelect.disabled = true;
+            });
+    }
+
+    // 修改获取循环存储时间的函数
+    function getRetentionHours() {
+        fetch('/api/config/retention_hours/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.key === 'retention_hours') {
+                    document.getElementById('retentionHours').value = data.value;
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    // 修改保存循环存储时间的函数
+    document.getElementById('saveRetention').addEventListener('click', function () {
+        const hours = document.getElementById('retentionHours').value;
+        if (hours < 1) {
+            alert('循环存储时间必须大于等于1小时');
+            return;
+        }
+        fetch('/api/config/retention_hours/set/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                key: 'retention_hours',
+                value: hours
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('设置已保存');
+                    getRetentionHours(); // 刷新显示
+                } else {
+                    alert('保存失败：' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('保存失败，请重试');
+            });
+    });
+
+    // 获取模型可识别的类别
+    function getModelClasses() {
+        const modelName = document.getElementById('modelSelect').value;
+        fetch(`/api/model/classes/?model=${modelName}`)
+            .then(response => response.json())
+            .then(data => {
+                const alertClass = document.getElementById('alertClass');
+                alertClass.innerHTML = '';
+                data.classes.forEach(cls => {
+                    const option = document.createElement('option');
+                    option.value = cls;
+                    option.textContent = cls;
+                    alertClass.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    // 修改添加日志的函数
+    function addDetectionLog(message, timestamp = null, save = true) {
+        if (!document.getElementById('logEnabled').checked && save) {
+            return; // 如果日志开关关闭且需要保存，直接返回
+        }
+
+        const now = timestamp ? new Date(timestamp) : new Date();
+        
+        if (save) {
+            const now = Date.now();
+            if (now - lastLogTime < LOG_INTERVAL) {
+                return; // 控制日志输出频率
+            }
+            lastLogTime = now;
+            
+            // 保存日志到服务器
+            saveLogToServer(message, now);
+        }
+
+        const logDiv = document.getElementById('detectionLog');
+        const logEntry = document.createElement('div');
+        logEntry.className = 'log-entry';
+        logEntry.innerHTML = `<small class="text-muted">${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')} ${now.toLocaleTimeString()}</small> ${message}`;
+        logDiv.insertBefore(logEntry, logDiv.firstChild);
+
+        // 限制日志条数
+        while (logDiv.children.length > MAX_LOG_ENTRIES) {
+            logDiv.removeChild(logDiv.lastChild);
+        }
+    }
+    
+    // 保存日志到服务器
+    function saveLogToServer(message, timestamp) {
+        fetch('/api/logs/save/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                message: message,
+                timestamp: timestamp
+            })
+        })
+        .catch(error => console.error('保存日志失败:', error));
+    }
+    
+    // 从服务器加载日志
+    function loadLogsFromServer() {
+        fetch('/api/logs/')
+            .then(response => response.json())
+            .then(data => {
+                const logDiv = document.getElementById('detectionLog');
+                logDiv.innerHTML = ''; // 清空当前日志
+                
+                // 按时间倒序排列日志
+                data.logs.sort((a, b) => b.timestamp - a.timestamp);
+                
+                data.logs.forEach(log => {
+                    addDetectionLog(log.message, log.timestamp, false);
+                });
+            })
+            .catch(error => console.error('加载日志失败:', error));
+    }
+    
+    // 清空日志
+    function clearLogs() {
+        if (confirm('确定要清空所有日志吗？此操作不可恢复。')) {
+            fetch('/api/logs/clear/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('detectionLog').innerHTML = '';
+                    alert('日志已清空');
+                } else {
+                    alert('清空日志失败: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('清空日志失败:', error);
+                alert('清空日志请求失败，请重试');
+            });
+        }
+    }
+    
+    // 下载日志
+    function downloadLogs() {
+        window.location.href = '/api/logs/download/';
+    }
+
+    function connectWebSocket() {
+        const videoFeed = document.getElementById('video-feed');
+        const loadingPlaceholder = document.getElementById('loading-placeholder');
+        const connectionStatus = document.getElementById('connection-status');
+        const toggleButton = document.getElementById('toggleDetection');
+        let detectionEnabled = false;
+
+        // 创建WebSocket连接
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsPort = window.location.port || '8000';
+        ws = new WebSocket(`${wsProtocol}//${window.location.hostname}:${wsPort}/ws/video/`);
+
+        ws.onopen = function () {
+            console.log('WebSocket连接已建立');
+            connectionStatus.classList.add('connected');
+            reconnectAttempts = 0;
+            
+            // 恢复之前的检测状态（如果有）
+            try {
+                const settings = JSON.parse(localStorage.getItem('monitorSettings'));
+                if (settings && settings.detectionEnabled) {
+                    detectionEnabled = true;
+                    toggleButton.textContent = '关闭识别';
+                    ws.send(JSON.stringify({
+                        type: 'detection_mode',
+                        value: true,
+                        model: settings.modelName || document.getElementById('modelSelect').value
+                    }));
+                }
+            } catch (e) {
+                console.error('恢复检测状态时出错:', e);
+            }
+        };
+
+        ws.onmessage = function (event) {
+            const data = JSON.parse(event.data);
+            if (data.type === 'video_frame') {
+                // 只有在页面可见时才更新视频帧
+                if (document.visibilityState === 'visible') {
+                    if (loadingPlaceholder.style.display !== 'none') {
+                        loadingPlaceholder.style.display = 'none';
+                        videoFeed.style.display = 'block';
+                    }
+                    videoFeed.src = 'data:image/jpeg;base64,' + data.frame;
+                }
+            } else if (data.type === 'detection') {
+                // 检查是否启用了日志
+                let logEnabled = false;
+                try {
+                    const settings = JSON.parse(localStorage.getItem('monitorSettings'));
+                    logEnabled = settings ? settings.logEnabled : document.getElementById('logEnabled').checked;
+                } catch (e) {
+                    logEnabled = document.getElementById('logEnabled').checked;
+                }
+                
+                // 只有启用日志时才添加日志，不管页面是否可见
+                if (logEnabled) {
+                    addDetectionLog(`识别到 ${data.class_name}`);
+                }
+
+                const now = Date.now();
+                
+                // 检查是否启用了报警
+                let alertEnabled = false;
+                let alertClass = '';
+                try {
+                    const settings = JSON.parse(localStorage.getItem('monitorSettings'));
+                    alertEnabled = settings ? settings.alertEnabled : document.getElementById('alertEnabled').checked;
+                    alertClass = settings ? settings.alertClass : document.getElementById('alertClass').value;
+                } catch (e) {
+                    alertEnabled = document.getElementById('alertEnabled').checked;
+                    alertClass = document.getElementById('alertClass').value;
+                }
+                
+                // 只在页面可见时发出警报
+                if (document.visibilityState === 'visible' && alertEnabled && data.class_name === alertClass && now - lastAlertTime >= ALERT_INTERVAL) {
+                    alert(`${new Date().toLocaleTimeString()} 检测到 ${data.class_name}`);
+                    lastAlertTime = now;
+                }
+            }
+        };
+
+        ws.onclose = function () {
+            console.log('WebSocket连接已关闭');
+            connectionStatus.classList.remove('connected');
+            videoFeed.style.display = 'none';
+            loadingPlaceholder.style.display = 'flex';
+            loadingPlaceholder.textContent = '连接已断开，正在重新连接...';
+
+            if (reconnectAttempts < maxReconnectAttempts) {
+                reconnectAttempts++;
+                console.log(`尝试重新连接... (${reconnectAttempts}/${maxReconnectAttempts})`);
+                setTimeout(connectWebSocket, reconnectDelay);
+            } else {
+                loadingPlaceholder.textContent = '连接失败，请刷新页面重试';
+            }
+        };
+
+        ws.onerror = function (error) {
+            console.error('WebSocket错误:', error);
+            connectionStatus.classList.remove('connected');
+        };
+
+        // 切换检测
+        toggleButton.onclick = function () {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                detectionEnabled = !detectionEnabled;
+                toggleButton.textContent = detectionEnabled ? '关闭识别' : '启用识别';
+                ws.send(JSON.stringify({
+                    type: 'detection_mode',
+                    value: detectionEnabled,
+                    model: document.getElementById('modelSelect').value
+                }));
+                // 保存设置到本地存储
+                saveSettings();
+            }
+        };
+    }
+
+    // 加载视频列表
+    function loadVideoList() {
+        fetch('/videos/')
+            .then(response => response.json())
+            .then(data => {
+                const videoList = document.getElementById('videoList');
+                videoList.innerHTML = '';
+                data.videos.forEach(video => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${video.start_time}</td>
+                        <td>${video.end_time}</td>
+                        <td>
+                            <a href="/videos/${video.id}/download/" 
+                               class="btn btn-sm btn-primary"
+                               download>
+                                下载
+                            </a>
+                        </td>
+                    `;
+                    videoList.appendChild(row);
+                });
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', function () {
+        loadAvailableModels();  // 加载可用模型
+        connectWebSocket();
+        loadVideoList();
+        getRetentionHours();
+        loadLogsFromServer();  // 加载历史日志
+        
+        // 恢复之前的设置状态
+        restoreSettings();
+        
+        // 模型选择变化时更新可识别类别和保存设置
+        document.getElementById('modelSelect').addEventListener('change', function() {
+            getModelClasses();
+            saveSettings(); // 保存模型选择
+        });
+
+        // 添加下载按钮事件监听
+        document.getElementById('downloadVideo').addEventListener('click', function () {
+            window.location.href = '/videos/download-all/';
+        });
+        
+        // 日志按钮事件监听
+        document.getElementById('clearLog').addEventListener('click', clearLogs);
+        document.getElementById('downloadLog').addEventListener('click', downloadLogs);
+
+        // 定期刷新视频列表
+        setInterval(loadVideoList, 60000); // 每分钟刷新一次
+        
+        // 监听设置更改事件
+        document.getElementById('logEnabled').addEventListener('change', function() {
+            saveSettings();
+        });
+        
+        document.getElementById('alertEnabled').addEventListener('change', function() {
+            saveSettings();
+        });
+        
+        // 监听页面可见性变化
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+    });
+
+    // 保存设置到本地存储
+    function saveSettings() {
+        const settings = {
+            logEnabled: document.getElementById('logEnabled').checked,
+            alertEnabled: document.getElementById('alertEnabled').checked,
+            alertClass: document.getElementById('alertClass').value,
+            detectionEnabled: document.getElementById('toggleDetection').textContent === '关闭识别',
+            modelName: document.getElementById('modelSelect').value
+        };
+        localStorage.setItem('monitorSettings', JSON.stringify(settings));
+    }
+
+    // 从本地存储恢复设置
+    function restoreSettings() {
+        try {
+            const settings = JSON.parse(localStorage.getItem('monitorSettings'));
+            if (settings) {
+                if (document.getElementById('logEnabled')) {
+                    document.getElementById('logEnabled').checked = settings.logEnabled;
+                }
+                if (document.getElementById('alertEnabled')) {
+                    document.getElementById('alertEnabled').checked = settings.alertEnabled;
+                }
+                if (document.getElementById('alertClass') && settings.alertClass) {
+                    // 等待类别加载完成后再设置
+                    setTimeout(() => {
+                        const alertClassSelect = document.getElementById('alertClass');
+                        if (alertClassSelect && alertClassSelect.options.length > 0) {
+                            // 检查该值是否在下拉菜单中
+                            let found = false;
+                            for (let i = 0; i < alertClassSelect.options.length; i++) {
+                                if (alertClassSelect.options[i].value === settings.alertClass) {
+                                    alertClassSelect.value = settings.alertClass;
+                                    found = true;
+                                    break;
+                                }
+                            }
+                            if (!found && alertClassSelect.options.length > 0) {
+                                alertClassSelect.selectedIndex = 0; // 默认选第一个
+                            }
+                        }
+                    }, 1000);
+                }
+                
+                // 如果之前启用了检测，连接后立即启用
+                if (settings.detectionEnabled) {
+                    // 等待WebSocket连接建立后再发送命令
+                    const checkWSInterval = setInterval(() => {
+                        if (ws && ws.readyState === WebSocket.OPEN) {
+                            clearInterval(checkWSInterval);
+                            const toggleButton = document.getElementById('toggleDetection');
+                            toggleButton.textContent = '关闭识别';
+                            ws.send(JSON.stringify({
+                                type: 'detection_mode',
+                                value: true,
+                                model: settings.modelName || document.getElementById('modelSelect').value
+                            }));
+                        }
+                    }, 500);
+                }
+            }
+        } catch (e) {
+            console.error('恢复设置时出错:', e);
+        }
+    }
+
+    // 处理页面可见性变化
+    function handleVisibilityChange() {
+        if (document.visibilityState === 'visible') {
+            // 页面变为可见时，重新连接WebSocket（如果断开）
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                connectWebSocket();
+            }
+            // 加载最新日志
+            loadLogsFromServer();
+            // 刷新视频列表
+            loadVideoList();
+            
+            // 清除心跳定时器
+            if (heartbeatInterval) {
+                clearInterval(heartbeatInterval);
+                heartbeatInterval = null;
+            }
+        } else {
+            // 页面隐藏时，设置心跳保持连接
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                // 设置定时发送心跳
+                if (!heartbeatInterval) {
+                    heartbeatInterval = setInterval(() => {
+                        if (ws && ws.readyState === WebSocket.OPEN) {
+                            ws.send(JSON.stringify({ type: 'heartbeat' }));
+                            console.log('发送心跳');
+                        } else {
+                            clearInterval(heartbeatInterval);
+                            heartbeatInterval = null;
+                        }
+                    }, HEARTBEAT_INTERVAL);
+                }
+            }
+        }
+    }
+
+    // 页面关闭时清理 - 仅在真正离开页面时关闭连接
+    window.onbeforeunload = function (e) {
+        // 获取当前URL路径
+        const currentPath = window.location.pathname;
+        
+        // 只有在真正离开监控页面（不是切换到站内其他页面）时才关闭WebSocket
+        if (!e.currentTarget.location.pathname || !e.currentTarget.location.pathname.includes('/')) {
+            if (ws) {
+                ws.close();
+            }
+        }
+        
+        // 清理心跳定时器
+        if (heartbeatInterval) {
+            clearInterval(heartbeatInterval);
+            heartbeatInterval = null;
+        }
+    };
+
+    // 获取CSRF Token的辅助函数
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}首页 - 智能监控系统{% endblock %}
+
+{% block content %}
+
+<style>
+    .mb-4 {
+        margin-bottom: 1.5rem!important;
+        margin-top: 6rem;
+    }
+    
+
+    .text-center.py-5 {
+        background-color: rgba(255, 255, 255, 0.7);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 2rem;
+        display: contents;
+    }
+
+    .row {
+        opacity: 85%;
+    }
+    
+    /* 移除遮罩层 */
+    body::before {
+        display: none;
+    }
+    
+    /* 文本容器添加半透明背景确保可读性 */
+    .text-center.py-5 {
+        background-color: rgba(255, 255, 255, 0.7);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 2rem;
+    }
+</style>
+
+<div class="text-center py-5">
+    <h1 class="display-4 mb-4">欢迎使用智能监控系统</h1>
+    <p class="lead mb-4">
+        这是一个基于人工智能的实时监控系统，支持多用户同时在线查看监控画面。
+    </p>
+    {% if not user.is_authenticated %}
+    <div class="mt-4">
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg mx-2">注册账号</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg mx-2">登录系统</a>
+    </div>
+    {% else %}
+    <div class="mt-4">
+        <a href="{% url 'monitor' %}" class="btn btn-primary btn-lg">进入监控中心</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <h3 class="card-title">实时监控</h3>
+                <p class="card-text">支持多用户同时在线查看实时监控画面，画面流畅清晰。</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <h3 class="card-title">智能识别</h3>
+                <p class="card-text">采用YOLOv5模型进行实时人脸检测，支持多种识别模式。</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <h3 class="card-title">视频存储</h3>
+                <p class="card-text">自动保存72小时监控记录，支持在线查看和下载历史视频。</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+# Web框架和异步支持
+Django==4.2.7
+channels==4.0.0
+channels-redis==4.1.0
+daphne==4.0.0
+asgiref==3.8.1
+django-extensions==3.2.3
+
+# AI和图像处理
+torch==2.3.1
+torchvision==0.18.1
+opencv-python==4.8.0.74
+numpy==1.24.3
+ultralytics==8.3.78
+
+# 系统监控
+psutil==7.0.0
+GPUtil==1.4.0
+
+# 工具包
+python-dateutil==2.9.0.post0
+PyYAML==6.0.2
+
+# 开发工具
+django-cors-headers==4.2.0 
