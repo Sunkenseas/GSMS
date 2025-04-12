@@ -33,6 +33,8 @@ pip install -r reqirements.txt
 python manage.py runvideoservice
 # 服务端进程
 python manage.py runserver_plus
+# 也可以只使用以下一条语句
+./start.sh
 
 # 创建第一个用户(超管)
 python manage.py createsuperuser
