@@ -1,25 +1,22 @@
-# Web框架和异步支持
-Django==4.2.7
-channels==4.0.0
-channels-redis==4.1.0
-daphne==4.0.0
-asgiref==3.8.1
-django-extensions==3.2.3
+# Web runtime. Channels installs asgiref through Django.
+Django>=5.2.20,<5.3
+channels[daphne]>=4.3.2,<5
+psutil>=7,<8
 
-# AI和图像处理
-torch==2.3.1
-torchvision==0.18.1
-opencv-python==4.8.0.74
-numpy==1.24.3
-ultralytics==8.3.78
-
-# 系统监控
-psutil==7.0.0
-GPUtil==1.4.0
-
-# 工具包
-python-dateutil==2.9.0.post0
-PyYAML==6.0.2
-
-# 开发工具
-django-cors-headers==4.2.0 
+# Application and pinned YOLOv5 detection/training runtime.
+torch==2.7.1
+torchvision==0.22.1
+numpy>=2.1,<2.4  # The pinned YOLOv5 validation still uses numpy.trapz.
+opencv-python>=4.8,<5
+cv2-enumerate-cameras==1.4.0
+PyYAML>=6,<7
+Pillow>=10.3
+ultralytics>=8.4.23,<8.5  # Includes ultralytics-thop, which provides the thop import.
+GitPython>=3.1.30
+matplotlib>=3.9,<4
+pandas>=2,<4
+requests>=2.32.2,<3
+scipy>=1.12,<2
+seaborn>=0.13,<1
+tqdm>=4.66.3
+setuptools>=70,<81  # YOLOv5 uses pkg_resources

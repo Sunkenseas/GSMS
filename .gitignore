@@ -1,0 +1,16 @@
+/.venv/
+/.gsms-archive/
+__pycache__/
+*.py[cod]
+/db.sqlite3*
+/media/
+/logs/
+/customization/
+/model_cache/*
+!/model_cache/yolov5s.pt
+!/model_cache/yolov5s-uav.pt
+!/model_cache/yolov5s-widerface.pt
+/staticfiles/
+/video_service.log
+/video_service.pid
+/adminlist.txt

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}访问受限{% endblock %}
+{% block content %}
+<section class="panel auth-card">
+    <header class="page-title"><h1>访问受限</h1><p>管理员已停用此账号的监控访问权限。</p></header>
+    <a class="button secondary" href="{% url 'index' %}">返回首页</a>
+</section>
+{% endblock %}

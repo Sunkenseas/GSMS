@@ -1,39 +1,15 @@
 {% extends 'base.html' %}
-
-{% block title %}登录 - 智能监控系统{% endblock %}
-
+{% block title %}登录{% endblock %}
 {% block content %}
-<style>
-    .card {
-        border-radius: 10px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
-        margin-top: 6rem;
-    }
-</style>
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body">
-                <h2 class="card-title text-center mb-4">用户登录</h2>
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="username" class="form-label">用户名</label>
-                        <input type="text" class="form-control" id="username" name="username" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="password" class="form-label">密码</label>
-                        <input type="password" class="form-control" id="password" name="password" required>
-                    </div>
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary">登录</button>
-                    </div>
-                </form>
-                <div class="text-center mt-3">
-                    <p>还没有账号？ <a href="{% url 'register' %}">立即注册</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<section class="panel auth-card">
+    <header class="page-title"><h1>登录</h1><p>使用已有账号进入监控工作台。</p></header>
+    <form method="post" class="stack">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <label>用户名<input name="username" autocomplete="username" required autofocus></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button">登录</button>
+    </form>
+    <p class="auth-switch">没有账号？ <a href="{% url 'register' %}">使用邀请码注册</a></p>
+</section>
 {% endblock %}

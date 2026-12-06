@@ -1,213 +1,31 @@
 {% extends 'base.html' %}
-
-{% block title %}视频管理 - 智能监控系统{% endblock %}
-
-{% block extra_css %}
-<style>
-
-    body::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        backdrop-filter: blur(27.4px);
-        background-image: linear-gradient(45deg, rgba(255,255,255,0), rgba(255,255,255,0));
-        z-index: -1;
-        display: block !important; /* 确保显示，覆盖base.html中的设置 */
-    }
-
-
-    .management-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px;
-    }
-
-    .action-bar {
-        margin-bottom: 20px;
-        padding: 15px;
-        background-color: #f8f9fa;
-        border-radius: 5px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .action-buttons {
-        display: flex;
-        gap: 10px;
-    }
-
-    .checkbox-column {
-        width: 40px;
-        text-align: center;
-    }
-
-    .table th {
-        vertical-align: middle;
-    }
-
-    #selectAllContainer {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-</style>
-{% endblock %}
-
+{% load static %}
+{% block title %}录像管理{% endblock %}
+{% block scripts %}<script defer src="{% static 'gsms/recordings.js' %}"></script>{% endblock %}
 {% block content %}
-<div class="management-container">
-    <h2 class="mb-4">视频管理</h2>
-
-    <div class="action-bar">
-        <div id="selectAllContainer">
-            <input type="checkbox" id="selectAll" class="form-check-input">
-            <label for="selectAll">全选</label>
-        </div>
-        <div class="action-buttons">
-            <button id="downloadSelected" class="btn btn-primary" disabled>
-                <i class="fas fa-download"></i> 下载所选
-            </button>
-            <button id="deleteSelected" class="btn btn-danger" disabled>
-                <i class="fas fa-trash"></i> 删除所选
-            </button>
+<header class="page-title heading-row">
+    <div><h1>录像管理</h1><p>筛选已完成的录像，下载或删除所选片段。</p></div>
+    <a class="button secondary" href="{% url 'download_all_videos' %}">下载全部</a>
+</header>
+<section class="panel">
+    <div class="panel-head wrap">
+        <form id="date-filter" class="inline-form">
+            <label>开始日期<input type="date" name="start_date"></label>
+            <label>结束日期<input type="date" name="end_date"></label>
+            <button class="button secondary">筛选</button>
+            <button class="button secondary" type="reset">重置</button>
+        </form>
+        <div class="actions">
+            <button id="download-selected" class="button compact" disabled>下载所选</button>
+            <button id="delete-selected" class="button danger compact" disabled>删除所选</button>
         </div>
     </div>
-
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th class="checkbox-column"></th>
-                    <th>开始时间</th>
-                    <th>结束时间</th>
-                    <th>时长</th>
-                    <th>文件大小</th>
-                    <th>状态</th>
-                </tr>
-            </thead>
-            <tbody id="videoList">
-                <!-- 视频列表将通过JavaScript动态加载 -->
-            </tbody>
+    <p class="feedback panel-feedback" id="recordings-feedback" role="status"></p>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th><input type="checkbox" id="select-all" aria-label="全选"></th><th>开始时间</th><th>结束时间</th><th>时长</th><th>大小</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="recordings"><tr><td colspan="7" class="table-empty">正在加载录像…</td></tr></tbody>
         </table>
     </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const selectAll = document.getElementById('selectAll');
-        const downloadBtn = document.getElementById('downloadSelected');
-        const deleteBtn = document.getElementById('deleteSelected');
-
-        function loadVideoList() {
-            fetch('/videos/')
-                .then(response => response.json())
-                .then(data => {
-                    const videoList = document.getElementById('videoList');
-                    videoList.innerHTML = '';
-                    data.videos.forEach(video => {
-                        const row = document.createElement('tr');
-                        row.innerHTML = `
-                            <td class="checkbox-column">
-                                <input type="checkbox" class="form-check-input video-checkbox" 
-                                       data-video-id="${video.id}">
-                            </td>
-                            <td>${video.start_time}</td>
-                            <td>${video.end_time}</td>
-                            <td>${video.duration || '-'}</td>
-                            <td>${video.size || '-'}</td>
-                            <td>${video.status}</td>
-                        `;
-                        videoList.appendChild(row);
-                    });
-                    updateCheckboxListeners();
-                })
-                .catch(error => console.error('Error:', error));
-        }
-
-        function updateCheckboxListeners() {
-            const checkboxes = document.querySelectorAll('.video-checkbox');
-            checkboxes.forEach(checkbox => {
-                checkbox.addEventListener('change', updateButtonStates);
-            });
-        }
-
-        function updateButtonStates() {
-            const checkedBoxes = document.querySelectorAll('.video-checkbox:checked');
-            const allBoxes = document.querySelectorAll('.video-checkbox');
-
-            downloadBtn.disabled = checkedBoxes.length === 0;
-            deleteBtn.disabled = checkedBoxes.length === 0;
-            selectAll.checked = checkedBoxes.length === allBoxes.length && allBoxes.length > 0;
-        }
-
-        selectAll.addEventListener('change', function () {
-            const checkboxes = document.querySelectorAll('.video-checkbox');
-            checkboxes.forEach(checkbox => {
-                checkbox.checked = selectAll.checked;
-            });
-            updateButtonStates();
-        });
-
-        downloadBtn.addEventListener('click', function () {
-            const selectedIds = Array.from(document.querySelectorAll('.video-checkbox:checked'))
-                .map(checkbox => checkbox.dataset.videoId);
-            if (selectedIds.length > 0) {
-                window.location.href = `/videos/download-selected/?ids=${selectedIds.join(',')}`;
-            }
-        });
-
-        deleteBtn.addEventListener('click', function () {
-            const selectedIds = Array.from(document.querySelectorAll('.video-checkbox:checked'))
-                .map(checkbox => checkbox.dataset.videoId);
-            if (selectedIds.length > 0 && confirm('确定要删除选中的视频吗？')) {
-                fetch('/videos/delete-selected/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': getCookie('csrftoken')
-                    },
-                    body: JSON.stringify({ ids: selectedIds })
-                })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            loadVideoList();
-                        } else {
-                            alert('删除失败：' + data.error);
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        alert('删除失败，请重试');
-                    });
-            }
-        });
-
-        // 获取CSRF Token的辅助函数
-        function getCookie(name) {
-            let cookieValue = null;
-            if (document.cookie && document.cookie !== '') {
-                const cookies = document.cookie.split(';');
-                for (let i = 0; i < cookies.length; i++) {
-                    const cookie = cookies[i].trim();
-                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                        break;
-                    }
-                }
-            }
-            return cookieValue;
-        }
-
-        // 初始加载视频列表
-        loadVideoList();
-        // 定期刷新视频列表
-        setInterval(loadVideoList, 60000); // 每分钟刷新一次
-    });
-</script>
+</section>
 {% endblock %}

@@ -1,84 +1,26 @@
 {% extends 'base.html' %}
 {% load static %}
-
-{% block title %}首页 - 智能监控系统{% endblock %}
-
 {% block content %}
-
-<style>
-    .mb-4 {
-        margin-bottom: 1.5rem!important;
-        margin-top: 6rem;
-    }
-    
-
-    .text-center.py-5 {
-        background-color: rgba(255, 255, 255, 0.7);
-        border-radius: 10px;
-        padding: 20px;
-        margin-bottom: 2rem;
-        display: contents;
-    }
-
-    .row {
-        opacity: 85%;
-    }
-    
-    /* 移除遮罩层 */
-    body::before {
-        display: none;
-    }
-    
-    /* 文本容器添加半透明背景确保可读性 */
-    .text-center.py-5 {
-        background-color: rgba(255, 255, 255, 0.7);
-        border-radius: 10px;
-        padding: 20px;
-        margin-bottom: 2rem;
-    }
-</style>
-
-<div class="text-center py-5">
-    <h1 class="display-4 mb-4">欢迎使用智能监控系统</h1>
-    <p class="lead mb-4">
-        这是一个基于人工智能的实时监控系统，支持多用户同时在线查看监控画面。
-    </p>
-    {% if not user.is_authenticated %}
-    <div class="mt-4">
-        <a href="{% url 'register' %}" class="btn btn-primary btn-lg mx-2">注册账号</a>
-        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg mx-2">登录系统</a>
-    </div>
-    {% else %}
-    <div class="mt-4">
-        <a href="{% url 'monitor' %}" class="btn btn-primary btn-lg">进入监控中心</a>
-    </div>
-    {% endif %}
-</div>
-
-<div class="row mt-5">
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <h3 class="card-title">实时监控</h3>
-                <p class="card-text">支持多用户同时在线查看实时监控画面，画面流畅清晰。</p>
-            </div>
+<section class="hero panel">
+    <div>
+        <p class="eyebrow">本地视频监控</p>
+        <h1>智能监控系统</h1>
+        <p>查看实时画面、管理录像，用识别日志了解监控画面中的变化。</p>
+        <div class="actions">
+            {% if user.is_authenticated %}
+            <a class="button" href="{% url 'monitor' %}">进入实时监控 <span aria-hidden="true">→</span></a>
+            <a class="button secondary" href="{% url 'dashboard' %}">打开仪表盘</a>
+            {% else %}
+            <a class="button" href="{% url 'login' %}">登录工作台 <span aria-hidden="true">→</span></a>
+            <a class="button secondary" href="{% url 'register' %}">使用邀请码注册</a>
+            {% endif %}
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <h3 class="card-title">智能识别</h3>
-                <p class="card-text">采用YOLOv5模型进行实时人脸检测，支持多种识别模式。</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <h3 class="card-title">视频存储</h3>
-                <p class="card-text">自动保存72小时监控记录，支持在线查看和下载历史视频。</p>
-            </div>
-        </div>
-    </div>
+    <img class="hero-image" src="{% static 'gsms/images/drones.png' %}" alt="带有目标识别框的无人机监控画面" width="573" height="341">
+</section>
+<div class="summary-grid">
+    <section class="panel summary"><h2>实时监控</h2><p>查看摄像头，切换检测模型并为指定类别开启提醒。</p></section>
+    <section class="panel summary"><h2>录像与日志</h2><p>下载监控录像和识别记录，按时间查看检测统计。</p></section>
+    <section class="panel summary"><h2>标注与训练</h2><p>为图片框选目标，训练符合实际场景的识别模型。</p></section>
 </div>
 {% endblock %}
